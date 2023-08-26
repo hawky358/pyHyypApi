@@ -44,9 +44,6 @@ Todo:
 
 Changelog 
 
-1.3.1
-- Released
-
 1.3.0b10
 - Further heartbeat optimization
 
