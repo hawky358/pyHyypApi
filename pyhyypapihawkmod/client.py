@@ -10,7 +10,7 @@ import time
 
 from .alarm_info import HyypAlarmInfos
 from .push_receiver import FCMListener, FCMRegistration
-from .constants import DEFAULT_TIMEOUT, REQUEST_HEADER, STD_PARAMS, DEBUG_CLIENT_STRING, PUSH_DELAY, GCF_SENDER_ID, IMEI_SEED, HyypPkg
+from .constants import DEFAULT_TIMEOUT, REQUEST_HEADER, STD_PARAMS, DEBUG_CLIENT_STRING, PUSH_DELAY, IMEI_SEED, HyypPkg
 from .exceptions import HTTPError, HyypApiError, InvalidURL
 from .imei import ImeiGenerator
 from .common_tools import ClientTools
@@ -238,7 +238,7 @@ class HyypClient:
     def get_intial_fcm_credentials(self):
         if not self.tools.internet_connectivity():
             return False
-        return self.fcm_register.register(sender_id=GCF_SENDER_ID)
+        return self.fcm_register.register()
         ## add some sort of validation
 
     def get_debug_infos(self) -> dict[Any, Any]:

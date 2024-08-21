@@ -12,6 +12,9 @@ API for ADT Secure Home and IDS Hyyp. There could be more variants but it's easy
 
 Changelog 
 
+1.4.0b4
+- Fixed oversight in GIT merge
+
 1.4.0b3
 - Reworked the reconnect system for push notifications.
 
