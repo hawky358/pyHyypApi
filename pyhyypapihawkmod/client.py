@@ -205,8 +205,7 @@ class HyypClient:
         if not restart:
             if not self.tools.internet_connectivity():
                 return
-        if self.fcm_credentials is None:
-            self.fcm_credentials = self.get_initial_fcm_credentials()
+        self.fcm_credentials = self.get_initial_fcm_credentials()
         if self.fcm_credentials is None:
             _LOGGER.warning("No FCM credentials available, disabling notifications")
             return
@@ -231,7 +230,7 @@ class HyypClient:
             if retry_count >= 2:
                 callback("restart_push_receiver")
                 return
-        time.sleep(60)
+        time.sleep(2)
         self.fcm_listener.runner(callback=callback,
                                  credentials=self.fcm_credentials)
 
@@ -239,10 +238,6 @@ class HyypClient:
     def get_initial_fcm_credentials(self):
         # if not self.tools.internet_connectivity():
             # return False
-        res = self.fcm_register.register()
-        _LOGGER.warning("From Get init ^^^")
-        _LOGGER.warning(res)
-        return res
         return self.fcm_register.register()
         ## add some sort of validation
 
@@ -444,8 +439,6 @@ class HyypClient:
         _params["_appPkg"] = _params["pkg"]
         if self.fcm_credentials is not None and "fcm" in self.fcm_credentials:
             _params["gcmId"] = self.fcm_credentials["fcm"]["token"]
-            _LOGGER.warning("^^^ In sync info")
-            _LOGGER.warning(_params["gcmId"])
         try:
             req = self._session.get(
                 "https://" + BASE_URL + API_ENDPOINT_SYNC_INFO,

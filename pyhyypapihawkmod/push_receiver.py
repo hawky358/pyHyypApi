@@ -719,13 +719,9 @@ class FCMListener:
         def on_notification(obj, notification, data_message):
             idstr = data_message.persistent_id
             if idstr in self.received_persistent_ids:
-                _LOGGER.warning("Found pers ID, skipping")
                 return
             self.received_persistent_ids.append(idstr)
-            _LOGGER.warning("ID STR: " + idstr) #test
-            _LOGGER.warning("^^ ID STR") #test
-            _LOGGER.warning("ID STR array: " + self.received_persistent_ids) #test
-            _LOGGER.warning("^^ ID STR array") #test
+
             _notification = {"notification" : notification}
             callback(_notification)
             _LOGGER.debug(_notification)   
