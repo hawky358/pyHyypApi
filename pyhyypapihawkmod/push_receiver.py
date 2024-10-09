@@ -26,7 +26,7 @@ from oscrypto.asymmetric import generate_pair
 from .common_tools import ClientTools
 from .android_checkin_pb2 import AndroidCheckinProto, ChromeBuildProto
 from .checkin_pb2 import AndroidCheckinRequest, AndroidCheckinResponse
-from .constants import GCF_SENDER_ID
+from .constants import GCF_SENDER_ID, GCM_APP_ID
 from .mcs_pb2 import (
     Close,
     DataMessageStanza,
@@ -46,6 +46,9 @@ SERVER_KEY = (
     + b"\x8c\x84\xdf\xab\xb6\x66\x3e\xf2\x0c\xd4\x8b\xfe\xe3\xf9\x76\x2f"
     + b"\x14\x1c\x63\x08\x6a\x6f\x2d\xb1\x1a\x95\xb0\xce\x37\xc0\x9c\x6e"
 )
+
+
+APP_VER = "4.2.8"
 
 REGISTER_URL = "https://android.clients.google.com/c2dm/register3"
 CHECKIN_URL = "https://android.clients.google.com/checkin"
@@ -211,13 +214,14 @@ class FCMRegistration:
         headers = {
                 "x-goog-firebase-installations-auth":firebase_installation_auth,
                 "authorization":"AidLogin " + androidid + ":" + security_token,
-                "info":versioninfo
+                "info":versioninfo,
+                "app":"com.hyyp247.home"
         }
          
         data = {
             "device":androidid,
             "app":"com.hyyp247.home",
-            "app_ver":"4.2.2",
+            "app_ver":APP_VER,
             "X-cliv":"fiid-8.10.0",
             "sender":GCF_SENDER_ID,
             "X-subtype":GCF_SENDER_ID,
@@ -243,6 +247,7 @@ class FCMRegistration:
         gmp_app_id = credentials["gcm"]["appId"]
         security_token = credentials["gcm"]["securityToken"]
         fcm_token = credentials["fcm"]["token"]
+        refresh_token = credentials["fcm"]["refreshToken"]
 
                  
         headers = {
@@ -253,10 +258,11 @@ class FCMRegistration:
         data = {
             "device":androidid,
             "app":"com.hyyp247.home",
-            "app_ver":"4.2.2",
+            "app_ver":APP_VER,
             "X-cliv":"fiid-8.10.0",
             "sender":GCF_SENDER_ID,
             "X-subtype":GCF_SENDER_ID,
+            "refreshToken":refresh_token,
             "appid":fid,
             "gmp_app_id":gmp_app_id,
             "endpoint": "{}/{}".format(FCM_ENDPOINT, fcm_token),
@@ -361,7 +367,8 @@ class FCMRegistration:
 
     def register(self):
         """register gcm and fcm tokens for sender_id"""
-        app_id = "1:87969245803:ios:" + os.urandom(8).hex()
+        #app_id = "1:87969245803:ios:" + os.urandom(8).hex()
+        app_id = GCM_APP_ID
         subscription = self.fcm_get_initial_auth_data(app_id=app_id)
         credentials_unprocessed = self.fcm_get_token(fcm_auth_data=subscription)
         credentials = self.build_credetials_json(credentials_unprocessed)
@@ -694,14 +701,16 @@ class FCMListener:
         callback(obj, json.loads(decrypted.decode("utf-8")), data)
         return data.persistent_id
    
-
-    def runner(self, callback, credentials = None, persistent_ids = None):
+   
+    def debug_threaded_runner(self, callback, credentials = None):
+        thread.Thread(target=self.runner, args=(callback,
+                                                    credentials)).start()
+        
+    def runner(self, callback, credentials = None):
         """Registers a token and waits for notifications"""
         #_LOGGER.setLevel(logging.DEBUG)
         ids_callback = callback
         
-        if persistent_ids is None:
-            persistent_ids = []
         if credentials is None:
             credentials = self.fcm_registration.register()
             _credentials = {"credentials" : credentials}
@@ -709,12 +718,14 @@ class FCMListener:
 
         def on_notification(obj, notification, data_message):
             idstr = data_message.persistent_id
-            if idstr in persistent_ids:
+            if idstr in self.received_persistent_ids:
+                _LOGGER.warning("Found pers ID, skipping")
                 return
-            persistent_ids.append(idstr)
-            self.received_persistent_ids = persistent_ids
-            _new_persistend_ids = {"new_persistent_id" : idstr}
-            callback(_new_persistend_ids)
+            self.received_persistent_ids.append(idstr)
+            _LOGGER.warning("ID STR: " + idstr) #test
+            _LOGGER.warning("^^ ID STR") #test
+            _LOGGER.warning("ID STR array: " + self.received_persistent_ids) #test
+            _LOGGER.warning("^^ ID STR array") #test
             _notification = {"notification" : notification}
             callback(_notification)
             _LOGGER.debug(_notification)   

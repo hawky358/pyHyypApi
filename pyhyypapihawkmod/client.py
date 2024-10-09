@@ -49,10 +49,12 @@ class HyypClient:
         timeout: int = DEFAULT_TIMEOUT,
         token: str | None = None,
         userid: int | None = None,
-        fcm_credentials: None = None,
-        imei: str | None = None
     ) -> None:
         """Initialize the client object."""
+        self.alarminfos = HyypAlarmInfos(self)
+        self.fcm_listener = FCMListener()
+        self.fcm_register = FCMRegistration()
+        self.tools = ClientTools()
         self._email = email
         self._password = password
         self._session = requests.session()
@@ -60,27 +62,19 @@ class HyypClient:
         STD_PARAMS["pkg"] = pkg
         STD_PARAMS["token"] = token
         STD_PARAMS["userId"] = userid
-        STD_PARAMS["imei"] = imei
+        STD_PARAMS["imei"] = self.generate_imei()
+        self.fcm_credentials = None
         self._timeout = timeout
         self.time_to_push = PUSH_DELAY
         self.forced_refresh = False
-        self.alarminfos = HyypAlarmInfos(self)
-        self.fcm_listener = FCMListener()
-        self.fcm_register = FCMRegistration()
-        self.fcm_credentials = fcm_credentials
         self.current_status = None
-        self.tools = ClientTools()
         self.generic_callback_to_hass = None
     
+        # print(self.fcm_credentials)
         
     def login(self) -> Any:
         """Login to ADT Secure Home API."""
-
-        if STD_PARAMS["imei"] is None:
-            _LOGGER.warning("No IMEI found, this warning should not be seen in home assistant.")
-            STD_PARAMS["imei"] = self.generate_imei()
-            _LOGGER.warning("Generated session IMEI " + str(STD_PARAMS["imei"]))
-            
+           
         _params = STD_PARAMS.copy()
         _params["email"] = self._email
         _params["password"] = self._password
@@ -197,16 +191,9 @@ class HyypClient:
         self.current_status = self.alarminfos.status(forced=forced)
         return self.current_status
 
-    def initialize_fcm_notification_listener(self, callback, restart = False, persistent_pids = None):
-        if self.fcm_credentials is None:
-            _LOGGER.warning("No FCM credentials available, disabling notifications")
-            return
-        if "fcm" not in self.fcm_credentials:
-            _LOGGER.warning("No FCM credentials available, disabling notifications")
-            return
+    def initialize_fcm_notification_listener(self, callback, restart = False):
         thread.Thread(target=self.fcm_notification_thread,
-                      kwargs={"persistent_ids" : persistent_pids,
-                              "callback" : callback,
+                      kwargs={"callback" : callback,
                               "restart" : restart,
                               }).start()
    
@@ -214,15 +201,21 @@ class HyypClient:
     def register_generic_callback_to_hass(self, callback):
        self.generic_callback_to_hass = callback
 
-    def fcm_notification_thread(self, callback, restart, persistent_ids = None):
-        #_LOGGER.setLevel(logging.DEBUG)
+    def fcm_notification_thread(self, callback, restart):
         if not restart:
             if not self.tools.internet_connectivity():
                 return
-        
+        if self.fcm_credentials is None:
+            self.fcm_credentials = self.get_initial_fcm_credentials()
+        if self.fcm_credentials is None:
+            _LOGGER.warning("No FCM credentials available, disabling notifications")
+            return
+        if "fcm" not in self.fcm_credentials:
+            _LOGGER.warning("No FCM credentials available, disabling notifications")
+            return
         gcm_address = self.fcm_credentials["fcm"]["token"]  
         if restart:
-            time.sleep(60)
+            time.sleep(10)
         if not self.tools.internet_connectivity():
             while not self.tools.internet_connectivity():
                 time.sleep(60) 
@@ -240,13 +233,16 @@ class HyypClient:
                 return
         time.sleep(60)
         self.fcm_listener.runner(callback=callback,
-                                 credentials=self.fcm_credentials,
-                                 persistent_ids=persistent_ids)
+                                 credentials=self.fcm_credentials)
 
 
-    def get_intial_fcm_credentials(self):
-        if not self.tools.internet_connectivity():
-            return False
+    def get_initial_fcm_credentials(self):
+        # if not self.tools.internet_connectivity():
+            # return False
+        res = self.fcm_register.register()
+        _LOGGER.warning("From Get init ^^^")
+        _LOGGER.warning(res)
+        return res
         return self.fcm_register.register()
         ## add some sort of validation
 
@@ -444,8 +440,12 @@ class HyypClient:
     def get_sync_info(self, json_key: str | None = None) -> Any:
         """Get user, site, partition and users info from API."""
 
-        _params = STD_PARAMS
-
+        _params = STD_PARAMS.copy()
+        _params["_appPkg"] = _params["pkg"]
+        if self.fcm_credentials is not None and "fcm" in self.fcm_credentials:
+            _params["gcmId"] = self.fcm_credentials["fcm"]["token"]
+            _LOGGER.warning("^^^ In sync info")
+            _LOGGER.warning(_params["gcmId"])
         try:
             req = self._session.get(
                 "https://" + BASE_URL + API_ENDPOINT_SYNC_INFO,

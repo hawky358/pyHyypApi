@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 from datetime import datetime
 import time
-from .constants import EventNumber, STD_PARAMS, DEBUG_CLIENT_STRING
+from .constants import EventNumber, DEBUG_CLIENT_STRING
 import logging
 import threading as thread
 

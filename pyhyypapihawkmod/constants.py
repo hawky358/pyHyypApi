@@ -5,6 +5,7 @@ PUSH_DELAY = 30
 DEFAULT_TIMEOUT = 25
 MAX_RETRIES = 3
 GCF_SENDER_ID = 87969245803
+GCM_APP_ID = "1:87969245803:android:100fe8e62b328f50"
 REQUEST_HEADER = {
     "User-Agent": "okhttp/3.12.1",
 }  # Standard android header.
@@ -12,8 +13,8 @@ REQUEST_HEADER = {
 IMEI_SEED = "15241971"
 STD_PARAMS = {
     "imei": None,  # Alphabet soup starts at 0
-    "appVersionCode": "401",
-    "_appVersionCode": "401",
+    "appVersionCode": "428",
+    "_appVersionCode": "428",
     "deviceOS": "12.0",
     "deviceName": "Python API",
     "pkg": "za.co.adt.securehome.android",
