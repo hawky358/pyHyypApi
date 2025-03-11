@@ -494,9 +494,7 @@ class HyypClient:
 
         if _json_result["status"] != "SUCCESS" and _json_result["error"] is not None:
             _LOGGER.warning(f"Error getting zone state info from api: {_json_result['error']}")
-            #raise HyypApiError(
-            #    f"Error getting zone state info from api: {_json_result['error']}"
-            #)
+
 
         if json_key is None:
             return _json_result
@@ -922,7 +920,7 @@ class HyypClient:
                 + str(req.text)
             ) from err
 
-        if _json_result["status"] != "SUCCESS":  
+        if _json_result["status"] != "SUCCESS" and _json_result["error"] is not None:
             raise HyypApiError(f"Arm site failed: {_json_result['error']}")
 
         return _json_result

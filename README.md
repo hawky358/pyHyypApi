@@ -11,6 +11,10 @@ API for ADT Secure Home and IDS Hyyp. There could be more variants but it's easy
 
 
 Changelog 
+
+1.5.2b1
+- Initial fix for unexpected exceptions in Home assistant. Changed handling to be a friendlier message in HASS due to unreliable responses from IDS servers.
+
 1.5.1
 - Reworked FCM system, now using [firebase messaging](https://github.com/sdb9696/firebase-messaging) as the main handler for FCM communication with google.
 - Various improvements to the error handling of the new FCM system to allow for cleaner reconnects and renewal of credentials.
