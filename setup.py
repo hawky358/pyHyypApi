@@ -5,7 +5,7 @@ with open("README.md", "r") as fh:
 
 setuptools.setup(
     name='pyhyypapihawkmod',
-    version="1.5.2b1",
+    version="1.5.2",
     license='Apache Software License 2.0',
     author='hawky358',
     author_email='hawky358@users.github.com',
@@ -21,9 +21,8 @@ setuptools.setup(
         'requests',
         'pandas',
         'oscrypto',
-        'protobuf',
         'http-ece',
-        'firebase_messaging==0.4.4',
+        'firebase_messaging==0.4.5',
         'appdirs'
     ],
     python_requires = '>=3.6'
