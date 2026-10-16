@@ -8,7 +8,7 @@ import requests
 import threading as thread
 import time
 import asyncio
-from firebase_messaging_hawk import FcmPushClient, FcmRegisterConfig, FcmPushClientRunState
+from .firebase_messaging import FcmPushClient, FcmRegisterConfig, FcmPushClientRunState
 
 from .alarm_info import HyypAlarmInfos
 from .constants import (DEFAULT_TIMEOUT,
